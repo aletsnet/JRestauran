@@ -1,0 +1,219 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-03-24T00:00:00",
+  "tables": [
+    {
+      "name": "users",
+      "description": "Autenticación y Usuarios",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "name", "type": "TEXT", "nullable": false},
+        {"name": "pin_hash", "type": "TEXT", "nullable": false},
+        {"name": "password", "type": "TEXT", "nullable": true},
+        {"name": "email", "type": "TEXT", "nullable": true},
+        {"name": "role", "type": "TEXT", "nullable": false, "description": "CASHIER | ADMIN | SUPERVISOR"},
+        {"name": "active", "type": "INTEGER", "nullable": false, "defaultValue": 1},
+        {"name": "created_at", "type": "TEXT", "nullable": false},
+        {"name": "updated_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [],
+      "foreignKeys": []
+    },
+    {
+      "name": "cash_sessions",
+      "description": "Caja (Cash Management)",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "opened_by", "type": "TEXT", "nullable": false},
+        {"name": "opened_at", "type": "TEXT", "nullable": false},
+        {"name": "opening_float_cents", "type": "INTEGER", "nullable": false},
+        {"name": "closed_by", "type": "TEXT", "nullable": true},
+        {"name": "closed_at", "type": "TEXT", "nullable": true},
+        {"name": "counted_cash_cents", "type": "INTEGER", "nullable": true},
+        {"name": "expected_cash_cents", "type": "INTEGER", "nullable": true},
+        {"name": "diff_cents", "type": "INTEGER", "nullable": true},
+        {"name": "status", "type": "TEXT", "nullable": false, "description": "OPEN | CLOSED"}
+      ],
+      "indexes": [],
+      "foreignKeys": [
+        {"column": "opened_by", "references": "users(id)"},
+        {"column": "closed_by", "references": "users(id)"}
+      ]
+    },
+    {
+      "name": "sales",
+      "description": "Ventas (Core)",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "cash_session_id", "type": "TEXT", "nullable": false},
+        {"name": "user_id", "type": "TEXT", "nullable": false},
+        {"name": "subtotal_cents", "type": "INTEGER", "nullable": false},
+        {"name": "tax_cents", "type": "INTEGER", "nullable": false},
+        {"name": "total_cents", "type": "INTEGER", "nullable": false},
+        {"name": "status", "type": "TEXT", "nullable": false, "description": "DRAFT | COMPLETED | VOID | REFUNDED"},
+        {"name": "receipt_number", "type": "INTEGER", "nullable": true},
+        {"name": "created_at", "type": "TEXT", "nullable": false},
+        {"name": "updated_at", "type": "TEXT", "nullable": false},
+        {"name": "deleted_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [
+        {"name": "idx_sales_created_at", "columns": ["created_at"]},
+        {"name": "idx_sales_status", "columns": ["status"]}
+      ],
+      "foreignKeys": [
+        {"column": "cash_session_id", "references": "cash_sessions(id)"},
+        {"column": "user_id", "references": "users(id)"}
+      ]
+    },
+    {
+      "name": "sale_items",
+      "description": "Items de Venta",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "sale_id", "type": "TEXT", "nullable": false},
+        {"name": "product_id", "type": "TEXT", "nullable": true},
+        {"name": "name_snapshot", "type": "TEXT", "nullable": false},
+        {"name": "unit_price_cents", "type": "INTEGER", "nullable": false},
+        {"name": "quantity", "type": "INTEGER", "nullable": false},
+        {"name": "tax_rate", "type": "REAL", "nullable": false},
+        {"name": "total_line_cents", "type": "INTEGER", "nullable": false},
+        {"name": "created_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [],
+      "foreignKeys": [
+        {"column": "sale_id", "references": "sales(id)"}
+      ]
+    },
+    {
+      "name": "categories",
+      "description": "Categorías",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "name", "type": "TEXT", "nullable": false},
+        {"name": "icon", "type": "TEXT", "nullable": true},
+        {"name": "active", "type": "INTEGER", "nullable": false, "defaultValue": 1},
+        {"name": "parent_id", "type": "INTEGER", "nullable": true},
+        {"name": "display_order", "type": "INTEGER", "nullable": false, "defaultValue": 0},
+        {"name": "created_at", "type": "TEXT", "nullable": false},
+        {"name": "updated_at", "type": "TEXT", "nullable": false},
+        {"name": "deleted_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [],
+      "foreignKeys": [
+        {"column": "parent_id", "references": "categories(id)"}
+      ]
+    },
+    {
+      "name": "products",
+      "description": "Productos",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "name", "type": "TEXT", "nullable": false},
+        {"name": "category_id", "type": "TEXT", "nullable": true},
+        {"name": "sku", "type": "TEXT", "nullable": true},
+        {"name": "barcode", "type": "TEXT", "nullable": true},
+        {"name": "price_cents", "type": "INTEGER", "nullable": false},
+        {"name": "tax_rate", "type": "REAL", "nullable": false},
+        {"name": "inventario", "type": "REAL", "nullable": false},
+        {"name": "type", "type": "TEXT", "nullable": false, "description": "Product, Ingredient, Dishes, Packages"},
+        {"name": "active", "type": "INTEGER", "nullable": false, "defaultValue": 1},
+        {"name": "created_at", "type": "TEXT", "nullable": false},
+        {"name": "updated_at", "type": "TEXT", "nullable": false},
+        {"name": "deleted_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [
+        {"name": "idx_products_category_active", "columns": ["category_id", "active"]},
+        {"name": "idx_products_barcode", "columns": ["barcode"]},
+        {"name": "idx_products_sku", "columns": ["sku"]}
+      ],
+      "foreignKeys": [
+        {"column": "category_id", "references": "categories(id)"}
+      ]
+    },
+    {
+      "name": "products_items",
+      "description": "Items de Paquetes/Combos",
+      "columns": [
+        {"name": "parent_id", "type": "TEXT", "nullable": false},
+        {"name": "child_id", "type": "TEXT", "nullable": false},
+        {"name": "quantity", "type": "INTEGER", "nullable": false}
+      ],
+      "primaryKeys": ["parent_id", "child_id"],
+      "indexes": [],
+      "foreignKeys": [
+        {"column": "parent_id", "references": "products(id)"},
+        {"column": "child_id", "references": "products(id)"}
+      ]
+    },
+    {
+      "name": "settings",
+      "description": "Configuración",
+      "columns": [
+        {"name": "key", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "value", "type": "TEXT", "nullable": false},
+        {"name": "updated_at", "type": "TEXT", "nullable": true}
+      ],
+      "indexes": [],
+      "foreignKeys": []
+    },
+    {
+      "name": "audit_log",
+      "description": "Auditoría y Logs",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "at", "type": "TEXT", "nullable": false},
+        {"name": "user_id", "type": "TEXT", "nullable": true},
+        {"name": "action", "type": "TEXT", "nullable": false},
+        {"name": "entity", "type": "TEXT", "nullable": false},
+        {"name": "entity_id", "type": "TEXT", "nullable": true},
+        {"name": "meta_json", "type": "TEXT", "nullable": true}
+      ],
+      "indexes": [],
+      "foreignKeys": [
+        {"column": "user_id", "references": "users(id)"}
+      ]
+    },
+    {
+      "name": "restaurant_tables",
+      "description": "Mesas",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "name", "type": "TEXT", "nullable": false},
+        {"name": "status", "type": "TEXT", "nullable": false, "description": "FREE | OCCUPIED"}
+      ],
+      "indexes": [],
+      "foreignKeys": []
+    },
+    {
+      "name": "table_sales",
+      "description": "Relación Mesas-Ventas",
+      "columns": [
+        {"name": "table_id", "type": "TEXT", "nullable": false},
+        {"name": "sale_id", "type": "TEXT", "nullable": false}
+      ],
+      "primaryKeys": ["table_id", "sale_id"],
+      "indexes": [],
+      "foreignKeys": []
+    },
+    {
+      "name": "sync_queue",
+      "description": "Cola de Sincronización (Offline-first)",
+      "columns": [
+        {"name": "id", "type": "TEXT", "nullable": false, "primaryKey": true},
+        {"name": "entity", "type": "TEXT", "nullable": false},
+        {"name": "entity_id", "type": "TEXT", "nullable": false},
+        {"name": "action", "type": "TEXT", "nullable": false},
+        {"name": "created_at", "type": "TEXT", "nullable": false}
+      ],
+      "indexes": [],
+      "foreignKeys": []
+    }
+  ],
+  "settings": {
+    "printer_sales": "MOCK_PRINTER",
+    "printer_cocktail": "MOCK_PRINTER",
+    "printer_kitchen": "MOCK_PRINTER",
+    "auto_print": "true",
+    "printer_mode": "MOCK"
+  }
+}
